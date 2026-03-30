@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daily Tarot ✦ Find A Lot To Love</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=IM+Fell+English+SC&family=Lato:wght@300;400&display=swap');
+
+    :root {
+      --deep: #0d0a1a;
+      --void: #110e22;
+      --card-bg: #1a1530;
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --moon: #e8d9c0;
+      --lavender: #b39ddb;
+      --mist: #8c7daa;
+      --accent: #7c5cbf;
+      --glow: rgba(201,168,76,0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--deep);
+      color: var(--moon);
+      font-family: 'Lato', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 24px 16px 40px;
+      overflow-x: hidden;
+    }
+
+    /* Stars */
+    .stars {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--dur) ease-in-out infinite alternate;
+    }
+    @keyframes twinkle {
+      from { opacity: 0.1; transform: scale(0.8); }
+      to   { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding-top: 8px;
+    }
+    header .moon-icon { font-size: 28px; display: block; margin-bottom: 6px; }
+    header h1 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.25rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      line-height: 1.3;
+    }
+    header .date-line {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      color: var(--mist);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+    header .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      color: var(--gold);
+      opacity: 0.5;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+    }
+    header .divider::before,
+    header .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      opacity: 0.5;
+    }
+
+    /* Card container */
+    .card-container {
+      width: 100%;
+      perspective: 1200px;
+    }
+
+    .card-face {
+      background: linear-gradient(160deg, #1e1840 0%, #0f0c20 60%, #1a1235 100%);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 18px;
+      padding: 28px 24px 24px;
+      box-shadow:
+        0 0 40px rgba(124,92,191,0.15),
+        0 0 80px rgba(201,168,76,0.05),
+        inset 0 0 60px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: hidden;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .card-face::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; right: -1px; bottom: -1px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(201,168,76,0.25) 0%, transparent 40%, transparent 60%, rgba(201,168,76,0.1) 100%);
+      pointer-events: none;
+    }
+
+    .card-face .corner-ornament {
+      position: absolute;
+      font-size: 1.1rem;
+      opacity: 0.35;
+      color: var(--gold);
+    }
+    .card-face .corner-ornament.tl { top: 10px; left: 12px; }
+    .card-face .corner-ornament.tr { top: 10px; right: 12px; transform: scaleX(-1); }
+    .card-face .corner-ornament.bl { bottom: 10px; left: 12px; transform: scaleY(-1); }
+    .card-face .corner-ornament.br { bottom: 10px; right: 12px; transform: scale(-1,-1); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-number {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--mist);
+      text-align: center;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .card-symbol {
+      font-size: 4rem;
+      text-align: center;
+      display: block;
+      margin: 10px 0 8px;
+      filter: drop-shadow(0 0 18px var(--gold));
+      line-height: 1;
+    }
+
+    .card-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.3rem;
+      color: var(--gold-light);
+      text-align: center;
+      letter-spacing: 0.04em;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .reversed-badge {
+      display: none;
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      color: #9b7fd4;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .reversed-badge.show { display: block; }
+
+    .card-arcana {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      text-align: center;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .keywords {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 20px;
+    }
+
+    .keyword {
+      background: rgba(201,168,76,0.08);
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: 20px;
+      padding: 3px 12px;
+      font-size: 0.72rem;
+      color: var(--gold-light);
+      letter-spacing: 0.06em;
+    }
+
+    .meaning-box {
+      background: rgba(0,0,0,0.25);
+      border-left: 2px solid rgba(201,168,76,0.3);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+    }
+
+    .meaning-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.25em;
+      color: var(--mist);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .meaning-text {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: var(--moon);
+      font-weight: 300;
+    }
+
+    .question-box {
+      text-align: center;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(201,168,76,0.12);
+    }
+
+    .question-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.25em;
+      color: var(--mist);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .question-text {
+      font-family: 'IM Fell English SC', serif;
+      font-size: 0.95rem;
+      color: var(--lavender);
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.12em;
+      border: none;
+      border-radius: 30px;
+      transition: all 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #5a3d9a, #7c5cbf);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      padding: 12px 28px;
+      box-shadow: 0 0 20px rgba(124,92,191,0.3);
+      flex: 1;
+      max-width: 220px;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #6a4daa, #8c6ccf);
+      box-shadow: 0 0 30px rgba(124,92,191,0.5);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold);
+      font-size: 0.72rem;
+      padding: 12px 20px;
+    }
+    .btn-secondary:hover {
+      background: rgba(201,168,76,0.08);
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      font-size: 0.65rem;
+      color: var(--mist);
+      opacity: 0.5;
+      letter-spacing: 0.15em;
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Shimmer animation on shuffle */
+    @keyframes shimmer {
+      0%   { opacity: 0; transform: scale(0.92) rotate(-1deg); }
+      50%  { opacity: 1; transform: scale(1.01) rotate(0deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .shimmer { animation: shimmer 0.5s ease forwards; }
+  </style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="wrapper">
+  <header>
+    <span class="moon-icon">🌙</span>
+    <h1>Daily Tarot</h1>
+    <p class="date-line" id="dateDisplay">—</p>
+    <div class="divider">✦</div>
+  </header>
+
+  <div class="card-container">
+    <div class="card-face" id="cardFace">
+      <span class="corner-ornament tl">⌘</span>
+      <span class="corner-ornament tr">⌘</span>
+      <span class="corner-ornament bl">⌘</span>
+      <span class="corner-ornament br">⌘</span>
+
+      <div class="card-number" id="cardNumber"></div>
+      <span class="card-symbol" id="cardSymbol"></span>
+      <div class="card-name" id="cardName"></div>
+      <div class="reversed-badge" id="reversedBadge">↑ Reversed ↑</div>
+      <div class="card-arcana" id="cardArcana"></div>
+
+      <div class="section-label">Keywords</div>
+      <div class="keywords" id="keywords"></div>
+
+      <div class="meaning-box">
+        <div class="meaning-label" id="meaningLabel">Upright Meaning</div>
+        <div class="meaning-text" id="meaningText"></div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-label">Reflect On This</div>
+        <div class="question-text" id="questionText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" onclick="drawDailyCard()">✦ Daily Draw</button>
+    <button class="btn-secondary" onclick="drawRandom()">🔀 Shuffle</button>
+  </div>
+
+  <footer>Find A Lot To Love · eXp Realty · ✦ Trust the cards ✦</footer>
+</div>
+
+<script>
+  // ─── STAR FIELD ──────────────────────────────────────────────
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*100}%;
+      --dur:${2+Math.random()*4}s;
+      width:${Math.random()<0.15?3:2}px;
+      height:${Math.random()<0.15?3:2}px;
+      opacity:${0.1+Math.random()*0.6};
+      animation-delay:${Math.random()*4}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  // ─── TAROT DECK ───────────────────────────────────────────────
+  const deck = [
+    // MAJOR ARCANA
+    { name:"The Fool",       number:"0 · Major Arcana", arcana:"Major Arcana", symbol:"🌟", suit:null,
+      keywords:["beginnings","spontaneity","freedom","innocence"],
+      upright:"A leap of faith is calling. Fresh starts, limitless potential, and childlike wonder are yours right now. The universe says go.",
+      reversed:"You may be acting impulsively or avoiding a necessary risk. Check in before you leap.",
+      question:"Where in your life are you being called to begin something new — even if it feels scary?" },
+
+    { name:"The Magician",   number:"I · Major Arcana", arcana:"Major Arcana", symbol:"⚡", suit:null,
+      keywords:["willpower","skill","manifestation","resourcefulness"],
+      upright:"You have everything you need. The tools are in your hands — use them with intention and watch things materialize.",
+      reversed:"Energy may be scattered or misdirected. Pause and re-align your focus before taking action.",
+      question:"What resources or skills are you underutilizing right now?" },
+
+    { name:"The High Priestess", number:"II · Major Arcana", arcana:"Major Arcana", symbol:"🌙", suit:null,
+      keywords:["intuition","mystery","inner knowing","patience"],
+      upright:"Your intuition is speaking louder than logic today. Be still, listen inward, and trust what you feel without needing to explain it.",
+      reversed:"You may be ignoring your gut or letting others drown out your inner wisdom. Come back to yourself.",
+      question:"What does your intuition already know that your mind is arguing with?" },
+
+    { name:"The Empress",    number:"III · Major Arcana", arcana:"Major Arcana", symbol:"🌿", suit:null,
+      keywords:["abundance","nurturing","creativity","nature"],
+      upright:"Fertility, abundance, and creative growth surround you. Nurture yourself and your ideas — things are ready to bloom.",
+      reversed:"You may be neglecting yourself or over-giving. Pour into your own cup first.",
+      question:"Where can you slow down and nurture something (or someone) that needs care?" },
+
+    { name:"The Emperor",    number:"IV · Major Arcana", arcana:"Major Arcana", symbol:"🏛️", suit:null,
+      keywords:["authority","structure","stability","leadership"],
+      upright:"It's time to step into your power and take charge. Solid foundations and clear boundaries will serve you well today.",
+      reversed:"You or someone around you may be over-controlling. Structure is great; rigidity blocks flow.",
+      question:"Where do you need to establish firmer boundaries or take clear, decisive leadership?" },
+
+    { name:"The Hierophant", number:"V · Major Arcana", arcana:"Major Arcana", symbol:"🔑", suit:null,
+      keywords:["tradition","guidance","institutions","wisdom"],
+      upright:"Seek wisdom from trusted mentors or established structures. There's value in proven methods and collective knowledge right now.",
+      reversed:"You may be feeling confined by rules or outdated beliefs. It's okay to question what no longer serves you.",
+      question:"Who or what can offer you wisdom and guidance in your current situation?" },
+
+    { name:"The Lovers",     number:"VI · Major Arcana", arcana:"Major Arcana", symbol:"💞", suit:null,
+      keywords:["choice","alignment","love","values"],
+      upright:"A meaningful choice is at hand — one that reflects your deepest values. Alignment between heart and action is your compass.",
+      reversed:"There's dissonance somewhere — a choice being avoided or values in conflict. Be honest with yourself.",
+      question:"What decision are you facing that requires your heart, not just your logic?" },
+
+    { name:"The Chariot",    number:"VII · Major Arcana", arcana:"Major Arcana", symbol:"🌠", suit:null,
+      keywords:["willpower","determination","victory","momentum"],
+      upright:"Forward motion is yours. Stay focused, harness your drive, and push through obstacles with confidence. You've got this.",
+      reversed:"You might be spinning wheels without direction, or forcing something that needs a lighter touch.",
+      question:"What goal needs your full, undivided determination right now?" },
+
+    { name:"Strength",       number:"VIII · Major Arcana", arcana:"Major Arcana", symbol:"🦁", suit:null,
+      keywords:["courage","compassion","patience","inner power"],
+      upright:"True strength isn't force — it's grace under pressure. You have the quiet courage to handle anything today with heart.",
+      reversed:"You may be doubting your inner reserves. Remember: you're stronger than the story you're telling yourself.",
+      question:"Where can you approach a difficult situation with gentle strength rather than force?" },
+
+    { name:"The Hermit",     number:"IX · Major Arcana", arcana:"Major Arcana", symbol:"🕯️", suit:null,
+      keywords:["solitude","introspection","guidance","seeking"],
+      upright:"Retreat and reflect. The wisdom you're seeking isn't outside of you — it's found in stillness and honest inner examination.",
+      reversed:"Isolation may have become avoidance. Consider whether you're hiding from connection or necessary action.",
+      question:"What would you discover if you gave yourself one quiet hour of honest reflection today?" },
+
+    { name:"Wheel of Fortune", number:"X · Major Arcana", arcana:"Major Arcana", symbol:"☸️", suit:null,
+      keywords:["cycles","change","luck","turning point"],
+      upright:"The wheel is turning in your favor. Cycles shift, seasons change — trust the flow and stay open to unexpected opportunities.",
+      reversed:"A cycle may feel stuck or spinning out of control. Remember: all wheels eventually turn.",
+      question:"What cycle in your life is currently shifting, and how can you flow with it?" },
+
+    { name:"Justice",        number:"XI · Major Arcana", arcana:"Major Arcana", symbol:"⚖️", suit:null,
+      keywords:["fairness","truth","cause and effect","clarity"],
+      upright:"Truth and fairness are in focus. Every action has a consequence — operate with integrity and the scales will balance for you.",
+      reversed:"Something may feel unjust or out of balance. Examine where you may be avoiding accountability.",
+      question:"Where do you need to make an honest, clear-eyed decision — even if it's uncomfortable?" },
+
+    { name:"The Hanged One", number:"XII · Major Arcana", arcana:"Major Arcana", symbol:"🌀", suit:null,
+      keywords:["pause","surrender","new perspective","waiting"],
+      upright:"Sometimes the bravest move is to pause. Surrender control and see things from an entirely new angle — revelation awaits.",
+      reversed:"You may be resisting a necessary pause, or feeling stuck because of your own resistance to change.",
+      question:"What would you see differently if you stepped back and flipped your perspective?" },
+
+    { name:"Death",          number:"XIII · Major Arcana", arcana:"Major Arcana", symbol:"🦋", suit:null,
+      keywords:["endings","transformation","release","rebirth"],
+      upright:"Something is ending so something better can begin. Release what no longer serves you with grace — transformation is sacred.",
+      reversed:"You may be clinging to something past its expiration. What are you afraid to let go of?",
+      question:"What needs a conscious, graceful ending in your life right now?" },
+
+    { name:"Temperance",     number:"XIV · Major Arcana", arcana:"Major Arcana", symbol:"✨", suit:null,
+      keywords:["balance","patience","moderation","alchemy"],
+      upright:"Flow, don't force. Blend opposites with patience and you'll create something beautiful. Middle ground is your sweet spot today.",
+      reversed:"Things may feel scattered or imbalanced. Slow down and find your center before moving forward.",
+      question:"Where can you practice patience and find the middle path today?" },
+
+    { name:"The Devil",      number:"XV · Major Arcana", arcana:"Major Arcana", symbol:"🔥", suit:null,
+      keywords:["shadow","addiction","bondage","materialism"],
+      upright:"Time to examine what's keeping you chained — habits, patterns, or beliefs that feel powerful but actually limit you. You hold the key.",
+      reversed:"Awareness is breaking through! You're beginning to see the chains for what they are and reclaim your power.",
+      question:"What habit, belief, or relationship is keeping you from your truest freedom?" },
+
+    { name:"The Tower",      number:"XVI · Major Arcana", arcana:"Major Arcana", symbol:"⚡", suit:null,
+      keywords:["upheaval","revelation","sudden change","liberation"],
+      upright:"A sudden shake-up is clearing old structures that weren't built on truth. It's disruptive, yes — but it's also deeply liberating.",
+      reversed:"You may be resisting or delaying an inevitable change. Bracing doesn't stop the storm; it just delays the clearing.",
+      question:"What structure in your life needs to fall so something real can be built in its place?" },
+
+    { name:"The Star",       number:"XVII · Major Arcana", arcana:"Major Arcana", symbol:"⭐", suit:null,
+      keywords:["hope","healing","inspiration","renewal"],
+      upright:"After the storm, the stars appear. Healing, hope, and divine inspiration are available to you right now. Replenish your spirit.",
+      reversed:"You may be struggling to feel hopeful. Be gentle with yourself — healing isn't linear.",
+      question:"What helps you feel most hopeful and renewed when things feel heavy?" },
+
+    { name:"The Moon",       number:"XVIII · Major Arcana", arcana:"Major Arcana", symbol:"🌕", suit:null,
+      keywords:["illusion","subconscious","anxiety","intuition"],
+      upright:"Things may not be as they appear. Your subconscious is active — pay attention to dreams, feelings, and what lurks beneath the surface.",
+      reversed:"Confusion may be lifting. Hidden things are coming to light, allowing you to move with more clarity.",
+      question:"What in your life needs honest examination beyond the surface level?" },
+
+    { name:"The Sun",        number:"XIX · Major Arcana", arcana:"Major Arcana", symbol:"☀️", suit:null,
+      keywords:["joy","vitality","success","clarity"],
+      upright:"Radiance and clarity are yours today. Celebrate your wins, let yourself shine, and don't dim your light for anyone.",
+      reversed:"Joy may feel elusive or blocked. What's casting a shadow on your inner sunshine?",
+      question:"What would you do today if you truly believed you deserved to be happy and celebrated?" },
+
+    { name:"Judgement",      number:"XX · Major Arcana", arcana:"Major Arcana", symbol:"🔔", suit:null,
+      keywords:["awakening","reckoning","renewal","calling"],
+      upright:"A moment of reckoning and awakening. You're being called to rise — answer your highest calling without hesitation.",
+      reversed:"You may be too hard on yourself or avoiding a necessary self-reckoning. Forgiveness is part of the process.",
+      question:"What calling or truth are you ready to fully answer — even if it means a big change?" },
+
+    { name:"The World",      number:"XXI · Major Arcana", arcana:"Major Arcana", symbol:"🌍", suit:null,
+      keywords:["completion","integration","wholeness","achievement"],
+      upright:"You've come full circle. Celebrate this completion — it's real and earned. The next chapter awaits, and you're ready.",
+      reversed:"Something may be holding up completion. What final piece needs attention before you can truly move on?",
+      question:"What are you ready to finally celebrate as complete, and what comes next?" },
+
+    // ─── CUPS (Water / Emotions / Relationships) ───────────────
+    { name:"Ace of Cups",    number:"Ace · Cups", arcana:"Minor Arcana · Cups", symbol:"💧", suit:"Cups",
+      keywords:["new love","emotion","intuition","overflow"],
+      upright:"A wave of emotional newness is washing in — new love, creative inspiration, or a deep feeling of connection. Open your heart.",
+      reversed:"Emotional blockage or feeling closed off. Something may be preventing you from fully receiving love or joy.",
+      question:"Are you allowing yourself to fully feel and receive what's being offered emotionally?" },
+
+    { name:"Two of Cups",    number:"Two · Cups", arcana:"Minor Arcana · Cups", symbol:"💞", suit:"Cups",
+      keywords:["partnership","mutual attraction","connection","harmony"],
+      upright:"Beautiful mutual connection is highlighted — a partnership built on genuine respect and affection. Honor it.",
+      reversed:"A relationship may be feeling unbalanced or strained. What needs honest communication?",
+      question:"Who in your life deserves more of your intentional appreciation and connection today?" },
+
+    { name:"Three of Cups",  number:"Three · Cups", arcana:"Minor Arcana · Cups", symbol:"🥂", suit:"Cups",
+      keywords:["celebration","friendship","community","joy"],
+      upright:"Gather your people and celebrate! Joy is multiplied in community. Toast your wins — big and small — with those who lift you up.",
+      reversed:"Isolation or over-indulgence. Are you withdrawing from your support system, or spreading yourself too thin socially?",
+      question:"Who in your circle are you overdue to connect with and celebrate?" },
+
+    { name:"Four of Cups",   number:"Four · Cups", arcana:"Minor Arcana · Cups", symbol:"🍃", suit:"Cups",
+      keywords:["contemplation","apathy","re-evaluation","boredom"],
+      upright:"You may be feeling uninspired or withdrawn. Step back from distraction and listen — a new opportunity may be quietly presenting itself.",
+      reversed:"Emerging from a funk! You're ready to re-engage and say yes to what's being offered.",
+      question:"Is there an opportunity or invitation in front of you that you've been dismissing?" },
+
+    { name:"Five of Cups",   number:"Five · Cups", arcana:"Minor Arcana · Cups", symbol:"🌧️", suit:"Cups",
+      keywords:["loss","grief","regret","focus shift"],
+      upright:"You may be focused on what's been lost. The grief is valid — and when you're ready, there are still cups standing that deserve attention.",
+      reversed:"Processing grief and moving toward healing. You're learning to let go of what no longer serves.",
+      question:"What are you still mourning, and where might you redirect your attention with compassion?" },
+
+    { name:"Six of Cups",    number:"Six · Cups", arcana:"Minor Arcana · Cups", symbol:"🌸", suit:"Cups",
+      keywords:["nostalgia","childhood","innocence","kindness"],
+      upright:"Sweet nostalgia and simple joy. Something from your past holds a key — reconnect with innocence, playfulness, or an old friend.",
+      reversed:"Idealization of the past may be coloring your present. Are you stuck looking backward?",
+      question:"What joyful memory or past version of yourself has something to teach you today?" },
+
+    { name:"Seven of Cups",  number:"Seven · Cups", arcana:"Minor Arcana · Cups", symbol:"🌫️", suit:"Cups",
+      keywords:["illusion","choices","fantasy","confusion"],
+      upright:"Many options, much to dream about — but not all of it is real. Get grounded before choosing. Not every shiny thing is what it seems.",
+      reversed:"Clarity is cutting through the fog. You're finally ready to make a real decision.",
+      question:"What are you fantasizing about that needs a reality check before you invest in it?" },
+
+    { name:"Eight of Cups",  number:"Eight · Cups", arcana:"Minor Arcana · Cups", symbol:"🌒", suit:"Cups",
+      keywords:["walking away","seeking","disillusionment","search"],
+      upright:"Something isn't fulfilling you anymore, and you know it. It takes courage to walk away from what once mattered to seek something deeper.",
+      reversed:"You may be afraid to leave, or returning to something out of fear. Is going back truly what you want?",
+      question:"What are you staying in out of familiarity rather than genuine fulfillment?" },
+
+    { name:"Nine of Cups",   number:"Nine · Cups", arcana:"Minor Arcana · Cups", symbol:"😊", suit:"Cups",
+      keywords:["satisfaction","wishes fulfilled","contentment","joy"],
+      upright:"Your wish is granted — or soon will be. Delight in the abundance around you. You've done the work; let yourself enjoy the reward.",
+      reversed:"Is the satisfaction you're chasing external? True contentment lives within.",
+      question:"What would genuinely make you feel fulfilled today — and how can you honor that?" },
+
+    { name:"Ten of Cups",    number:"Ten · Cups", arcana:"Minor Arcana · Cups", symbol:"🌈", suit:"Cups",
+      keywords:["harmony","family","happiness","long-term joy"],
+      upright:"Deep emotional fulfillment and harmony in your relationships and home life. You're building something beautiful that lasts.",
+      reversed:"Surface-level harmony may be masking deeper tension. What's being left unsaid at home or in close relationships?",
+      question:"What does true emotional fulfillment look like in your daily life right now?" },
+
+    { name:"Page of Cups",   number:"Page · Cups", arcana:"Minor Arcana · Cups", symbol:"🐚", suit:"Cups",
+      keywords:["curiosity","sensitivity","messages","creativity"],
+      upright:"Stay open to whimsical, unexpected messages from the universe. Creativity and emotional curiosity are your superpowers right now.",
+      reversed:"Emotional sensitivity may be showing up as moodiness. Take time to process your feelings before reacting.",
+      question:"What creative or emotional idea have you been keeping to yourself that deserves to be explored?" },
+
+    { name:"Knight of Cups", number:"Knight · Cups", arcana:"Minor Arcana · Cups", symbol:"🌊", suit:"Cups",
+      keywords:["romance","charm","imagination","pursuit"],
+      upright:"Follow your heart on a quest! Romantic energy, creative pursuit, and deep feeling guide you forward. Lead with your soul.",
+      reversed:"You may be swept up in fantasy over reality, or using emotional manipulation to get what you want.",
+      question:"Where are you being called to act on your heart's desire, not just dream about it?" },
+
+    { name:"Queen of Cups",  number:"Queen · Cups", arcana:"Minor Arcana · Cups", symbol:"🫧", suit:"Cups",
+      keywords:["empathy","intuition","emotional intelligence","nurturing"],
+      upright:"Trust your deep emotional intelligence today. Your empathy is your power — hold space for others while honoring your own feelings.",
+      reversed:"Emotional boundaries may be blurring. Check in: are you absorbing others' feelings at your own expense?",
+      question:"How can you be deeply empathetic today while also protecting your own emotional energy?" },
+
+    { name:"King of Cups",   number:"King · Cups", arcana:"Minor Arcana · Cups", symbol:"🌊", suit:"Cups",
+      keywords:["emotional mastery","diplomacy","wisdom","calm"],
+      upright:"Lead with emotional intelligence and steady compassion. You can hold space for intense feelings — yours and others' — without losing your center.",
+      reversed:"Emotional suppression or manipulation. Are your feelings being acknowledged, or are you bottling them up?",
+      question:"Where do you need to respond with calm emotional wisdom rather than reaction today?" },
+
+    // ─── WANDS (Fire / Action / Passion) ───────────────────────
+    { name:"Ace of Wands",   number:"Ace · Wands", arcana:"Minor Arcana · Wands", symbol:"🔥", suit:"Wands",
+      keywords:["spark","inspiration","new passion","potential"],
+      upright:"A powerful creative spark is igniting. Say yes to the idea, the project, the passion — the fire is real and it's yours to tend.",
+      reversed:"Creative blocks or false starts. The spark is there but something may be dampening it.",
+      question:"What idea or project is calling for your energy and enthusiasm right now?" },
+
+    { name:"Two of Wands",   number:"Two · Wands", arcana:"Minor Arcana · Wands", symbol:"🌐", suit:"Wands",
+      keywords:["planning","vision","future","decision"],
+      upright:"You're standing at a crossroads of possibility. Dream big, plan boldly — the world is literally your canvas right now.",
+      reversed:"Fear of the unknown may be keeping you stuck in planning mode. It's time to decide and act.",
+      question:"What bold vision are you building toward, and what's one step you can take today?" },
+
+    { name:"Three of Wands", number:"Three · Wands", arcana:"Minor Arcana · Wands", symbol:"⛵", suit:"Wands",
+      keywords:["expansion","foresight","opportunity","progress"],
+      upright:"Your ships are coming in. What you launched is gaining momentum — keep your eyes on the horizon and stay ready for what's arriving.",
+      reversed:"Delays or setbacks may be frustrating your progress. Recalibrate without losing faith in the direction.",
+      question:"What project or goal is gaining momentum, and how can you keep that energy going?" },
+
+    { name:"Four of Wands",  number:"Four · Wands", arcana:"Minor Arcana · Wands", symbol:"🎊", suit:"Wands",
+      keywords:["celebration","homecoming","stability","community"],
+      upright:"It's time to celebrate! A milestone deserves recognition. Gather your people, acknowledge the win, and feel grounded in what you've built.",
+      reversed:"A celebration is being delayed or disrupted. Make sure you're actually pausing to appreciate your progress.",
+      question:"What recent win deserves a moment of genuine celebration — even a small one?" },
+
+    { name:"Five of Wands",  number:"Five · Wands", arcana:"Minor Arcana · Wands", symbol:"⚔️", suit:"Wands",
+      keywords:["conflict","competition","tension","chaos"],
+      upright:"Competition and friction are heating things up. Use this as fuel to sharpen your edge — healthy challenge makes you better.",
+      reversed:"Conflict may be draining rather than productive. Find a way to resolve it before it becomes needless chaos.",
+      question:"Where is current tension or competition actually pushing you to grow?" },
+
+    { name:"Six of Wands",   number:"Six · Wands", arcana:"Minor Arcana · Wands", symbol:"🏆", suit:"Wands",
+      keywords:["victory","recognition","confidence","success"],
+      upright:"You've earned the spotlight — take it! Public recognition and well-deserved success are yours. Own this victory with confidence.",
+      reversed:"Success may feel hollow or over-dependent on external validation. Does your inner sense of worth need tending?",
+      question:"How can you celebrate your own success without waiting for others' validation?" },
+
+    { name:"Seven of Wands", number:"Seven · Wands", arcana:"Minor Arcana · Wands", symbol:"🛡️", suit:"Wands",
+      keywords:["defense","perseverance","challenge","conviction"],
+      upright:"Hold your ground. You're being tested and pushed, but your position is worth defending. Stand firm in what you know is right.",
+      reversed:"You may be over-defending or picking battles that don't deserve your energy. Choose wisely.",
+      question:"Where do you need to hold your ground, and where might you be fighting unnecessarily?" },
+
+    { name:"Eight of Wands", number:"Eight · Wands", arcana:"Minor Arcana · Wands", symbol:"💨", suit:"Wands",
+      keywords:["speed","momentum","news","quick movement"],
+      upright:"Things are moving fast! News, opportunities, and action are flying in. Stay focused and ride the momentum with intention.",
+      reversed:"Delays or miscommunication are slowing your roll. Check your messages and be patient with the pace.",
+      question:"What needs your most focused, decisive action right now — while the momentum is live?" },
+
+    { name:"Nine of Wands",  number:"Nine · Wands", arcana:"Minor Arcana · Wands", symbol:"🩹", suit:"Wands",
+      keywords:["resilience","perseverance","almost there","guarded"],
+      upright:"You've come so far. You may be weary, but you're almost there — keep going with the wisdom you've earned through every obstacle.",
+      reversed:"Stubbornness or paranoia may be blocking forward movement. Is your guard up too high?",
+      question:"What is your current battle teaching you about your own resilience?" },
+
+    { name:"Ten of Wands",   number:"Ten · Wands", arcana:"Minor Arcana · Wands", symbol:"😮‍💨", suit:"Wands",
+      keywords:["burden","overload","responsibility","delegation"],
+      upright:"You're carrying a heavy load — and some of it doesn't need to be yours. Delegate, lighten up, and release what isn't serving your highest path.",
+      reversed:"You may finally be putting some burdens down. What are you releasing that needed to go?",
+      question:"What responsibilities can you delegate, release, or simplify to reclaim your energy?" },
+
+    { name:"Page of Wands",  number:"Page · Wands", arcana:"Minor Arcana · Wands", symbol:"✨", suit:"Wands",
+      keywords:["enthusiasm","exploration","fresh ideas","courage"],
+      upright:"Dive into that idea with pure, playful enthusiasm. Explore without needing a guaranteed outcome — curiosity is enough.",
+      reversed:"Impulsive or scattered energy. Ground the excitement before jumping in without a plan.",
+      question:"What new idea or direction are you excited about that deserves joyful, honest exploration?" },
+
+    { name:"Knight of Wands", number:"Knight · Wands", arcana:"Minor Arcana · Wands", symbol:"🏹", suit:"Wands",
+      keywords:["action","adventure","energy","boldness"],
+      upright:"Charge! Bold action, fast movement, and fearless energy are your allies today. Be the one who goes for it.",
+      reversed:"Restlessness or recklessness may be getting in your way. Passion is great — direction makes it powerful.",
+      question:"Where does your passion need clear intention behind it so you don't burn out mid-charge?" },
+
+    { name:"Queen of Wands",  number:"Queen · Wands", arcana:"Minor Arcana · Wands", symbol:"🌻", suit:"Wands",
+      keywords:["confidence","charisma","independence","warmth"],
+      upright:"Shine your full, magnificent self today. Your confidence and charisma magnetize everything you need. Be bold, warm, and unapologetic.",
+      reversed:"Self-doubt or jealousy may be dimming your light. Come back to your own fire — it's always been there.",
+      question:"How would you show up today if you fully trusted your own power and magnetism?" },
+
+    { name:"King of Wands",   number:"King · Wands", arcana:"Minor Arcana · Wands", symbol:"🦁", suit:"Wands",
+      keywords:["leadership","vision","boldness","mastery"],
+      upright:"Lead with bold vision and infectious confidence. You're the one who can inspire others forward. Own that role fully.",
+      reversed:"Domineering energy or impulsiveness in leadership. Are you inspiring people — or overwhelming them?",
+      question:"How can you lead with vision and heart in a way that lifts everyone around you?" },
+
+    // ─── SWORDS (Air / Mind / Truth) ───────────────────────────
+    { name:"Ace of Swords",   number:"Ace · Swords", arcana:"Minor Arcana · Swords", symbol:"🗡️", suit:"Swords",
+      keywords:["clarity","truth","breakthrough","new thinking"],
+      upright:"A moment of brilliant mental clarity cuts through the fog. Truth is available to you — speak it, act on it, and don't look back.",
+      reversed:"Confusion or a harsh truth delivered poorly. Slow down before you speak or decide.",
+      question:"What truth, once acknowledged, would change everything for you right now?" },
+
+    { name:"Two of Swords",   number:"Two · Swords", arcana:"Minor Arcana · Swords", symbol:"🙈", suit:"Swords",
+      keywords:["indecision","stalemate","blocked","avoidance"],
+      upright:"You're at an impasse — possibly by choice. Gather the information you're avoiding, then make the decision with your eyes open.",
+      reversed:"The blindfold is coming off. You're finally ready to face the truth and choose.",
+      question:"What decision are you avoiding, and what information do you need to make it with confidence?" },
+
+    { name:"Three of Swords", number:"Three · Swords", arcana:"Minor Arcana · Swords", symbol:"💔", suit:"Swords",
+      keywords:["heartbreak","grief","sorrow","clarity"],
+      upright:"Pain is real today — honor it. Grief clears the way for healing and the clarity that comes after truth breaks through.",
+      reversed:"You're beginning to heal from heartbreak or disappointment. Allow the process without rushing it.",
+      question:"What heartache needs your compassionate attention before you can move forward?" },
+
+    { name:"Four of Swords",  number:"Four · Swords", arcana:"Minor Arcana · Swords", symbol:"🛌", suit:"Swords",
+      keywords:["rest","recovery","stillness","contemplation"],
+      upright:"Your mind and body are calling for rest — and ignoring that call costs you more than you think. Rest is productive. Pause intentionally.",
+      reversed:"You may be restless when rest is needed, or you've been dormant too long and it's time to re-engage.",
+      question:"Where do you most need to deliberately rest and recover right now?" },
+
+    { name:"Five of Swords",  number:"Five · Swords", arcana:"Minor Arcana · Swords", symbol:"⚔️", suit:"Swords",
+      keywords:["conflict","defeat","ego","consequence"],
+      upright:"Not every battle is worth winning. A hollow victory may leave everyone worse off. Know when to walk away with your integrity intact.",
+      reversed:"A conflict is resolving — but at what cost? What lessons are you taking from this?",
+      question:"Is winning this particular fight worth what you'll lose in the process?" },
+
+    { name:"Six of Swords",   number:"Six · Swords", arcana:"Minor Arcana · Swords", symbol:"⛵", suit:"Swords",
+      keywords:["transition","moving on","healing","journey"],
+      upright:"You're moving away from turbulence toward calmer waters. The journey isn't over, but you're headed somewhere better. Trust the process.",
+      reversed:"Resistance to moving on. Are you clinging to familiar pain instead of accepting the transition?",
+      question:"What are you in the process of leaving behind, and how can you honor that transition?" },
+
+    { name:"Seven of Swords", number:"Seven · Swords", arcana:"Minor Arcana · Swords", symbol:"🦊", suit:"Swords",
+      keywords:["deception","strategy","cunning","escape"],
+      upright:"Something may not be as above-board as it appears — be it your own shortcuts or someone else's. Strategy is fine; deception has consequences.",
+      reversed:"A truth may be coming to light. Owning up to a mistake now is far better than being caught later.",
+      question:"Where are you taking shortcuts or avoiding full transparency — and what's that costing you?" },
+
+    { name:"Eight of Swords", number:"Eight · Swords", arcana:"Minor Arcana · Swords", symbol:"🫥", suit:"Swords",
+      keywords:["trapped","restriction","mental prison","self-limiting"],
+      upright:"The cage is mostly in your mind. The beliefs and stories keeping you stuck are not permanent — and you have more freedom than you think.",
+      reversed:"Awareness is breaking the mental prison open. You're finally seeing your choices more clearly.",
+      question:"What belief or story is keeping you feeling trapped, and is it actually true?" },
+
+    { name:"Nine of Swords",  number:"Nine · Swords", arcana:"Minor Arcana · Swords", symbol:"😰", suit:"Swords",
+      keywords:["anxiety","worry","nightmares","fear"],
+      upright:"The 3am spiral is real — but fear rarely matches the actual threat. Bring your worries into daylight and examine them honestly.",
+      reversed:"You're emerging from a period of anxiety. What small grounding practice can help you move forward?",
+      question:"What are you catastrophizing that deserves a gentler, more realistic perspective?" },
+
+    { name:"Ten of Swords",   number:"Ten · Swords", arcana:"Minor Arcana · Swords", symbol:"🌅", suit:"Swords",
+      keywords:["endings","rock bottom","betrayal","new dawn"],
+      upright:"This painful ending, as hard as it is, is also a completion. The only direction from rock bottom is up. The sun is rising.",
+      reversed:"You may be dramatizing a situation or resisting the inevitable end. What wants to be released?",
+      question:"What painful chapter are you ready to finally close so a new one can begin?" },
+
+    { name:"Page of Swords",  number:"Page · Swords", arcana:"Minor Arcana · Swords", symbol:"🔍", suit:"Swords",
+      keywords:["curiosity","intellect","watchfulness","ideas"],
+      upright:"Gather all the information before you act. Your sharp, curious mind is an asset — use it to ask better questions.",
+      reversed:"Gossip or hasty words may cause unintended harm. Think before you speak or share.",
+      question:"What situation needs more research and curiosity before you form a firm opinion?" },
+
+    { name:"Knight of Swords", number:"Knight · Swords", arcana:"Minor Arcana · Swords", symbol:"💨", suit:"Swords",
+      keywords:["ambition","speed","assertion","directness"],
+      upright:"Move fast, speak clearly, act decisively. Your mental sharpness is cutting through obstacles. Just check that speed isn't bypassing compassion.",
+      reversed:"Aggression or burnout from pushing too hard without pausing. What needs a softer touch?",
+      question:"Where could your directness and speed be an asset today — and where might it need tempering?" },
+
+    { name:"Queen of Swords",  number:"Queen · Swords", arcana:"Minor Arcana · Swords", symbol:"🌬️", suit:"Swords",
+      keywords:["clarity","independence","honest","sharp-minded"],
+      upright:"Cut through the BS with graceful precision. Your clear, sharp thinking and honest perspective are exactly what's needed today.",
+      reversed:"Coldness or bitterness may be clouding your judgment. Can you add a measure of compassion to your clarity?",
+      question:"Where do you need to speak your honest truth with both clarity and kindness?" },
+
+    { name:"King of Swords",   number:"King · Swords", arcana:"Minor Arcana · Swords", symbol:"⚖️", suit:"Swords",
+      keywords:["authority","intellect","truth","decision"],
+      upright:"Logic, strategy, and clear communication are your leadership tools today. Make decisions with facts and fairness — not emotion.",
+      reversed:"Authority being misused, or intellect without heart. Is someone being unnecessarily harsh or dogmatic?",
+      question:"Where do you need to lead with clear, fair-minded authority rather than personal feeling?" },
+
+    // ─── PENTACLES (Earth / Material / Practical) ───────────────
+    { name:"Ace of Pentacles",   number:"Ace · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🌱", suit:"Pentacles",
+      keywords:["new opportunity","abundance","manifestation","grounding"],
+      upright:"A new material opportunity is presenting itself — a job, investment, or financial windfall. Plant this seed with intention.",
+      reversed:"An opportunity may be slipping through your fingers, or you're not quite ready to receive it.",
+      question:"What new material or financial opportunity is in front of you that deserves your full attention?" },
+
+    { name:"Two of Pentacles",   number:"Two · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🔄", suit:"Pentacles",
+      keywords:["balance","adaptability","juggling","flexibility"],
+      upright:"You're in full juggle mode — and doing it with grace. Stay flexible and prioritize ruthlessly. You've got more rhythm than you think.",
+      reversed:"The juggle is getting unsustainable. Something has to give — decide intentionally before it falls.",
+      question:"What needs to be your top priority right now so you stop spreading yourself too thin?" },
+
+    { name:"Three of Pentacles", number:"Three · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🏗️", suit:"Pentacles",
+      keywords:["teamwork","collaboration","skill","craft"],
+      upright:"Great work is built together. Lean into collaboration and bring your best craftsmanship to the table — your contribution matters.",
+      reversed:"Lack of collaboration or going it alone when you need support. Don't let pride prevent productive partnership.",
+      question:"Where could better teamwork dramatically improve something you're working on?" },
+
+    { name:"Four of Pentacles",  number:"Four · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🫴", suit:"Pentacles",
+      keywords:["security","control","saving","holding on"],
+      upright:"Financial caution is smart — but holding too tight to resources or control can block new flow. Where's the balance for you?",
+      reversed:"Loosening the grip! You may be ready to release control and trust in abundance more freely.",
+      question:"Where are you holding on too tightly — to money, control, or people — out of fear rather than wisdom?" },
+
+    { name:"Five of Pentacles",  number:"Five · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🥶", suit:"Pentacles",
+      keywords:["hardship","lack","isolation","adversity"],
+      upright:"Hard times are real, and so is the support available if you look up and ask for it. You don't have to go through this alone.",
+      reversed:"A period of hardship is easing. What has this difficult season taught you about resilience?",
+      question:"Where do you need to ask for help or support that you've been trying to manage alone?" },
+
+    { name:"Six of Pentacles",   number:"Six · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🎁", suit:"Pentacles",
+      keywords:["generosity","giving","receiving","balance"],
+      upright:"Generosity flows both ways. Whether you're giving or receiving today, do it with an open, gracious heart. Abundance circulates.",
+      reversed:"Strings-attached giving or resentment in generosity. Check that your giving comes from the heart, not from obligation.",
+      question:"Where can you practice giving generously today — without expectation of return?" },
+
+    { name:"Seven of Pentacles", number:"Seven · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🌾", suit:"Pentacles",
+      keywords:["patience","investment","long-term view","evaluation"],
+      upright:"Pause and evaluate. You've been working hard — now check in on whether your efforts are yielding the results you actually want.",
+      reversed:"Impatience or misaligned effort. Are you working hard in the wrong direction?",
+      question:"Is what you're investing your time and energy in actually aligned with your long-term goals?" },
+
+    { name:"Eight of Pentacles", number:"Eight · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🛠️", suit:"Pentacles",
+      keywords:["diligence","craft","skill-building","mastery"],
+      upright:"Head down, hands busy — it's a day for focused, quality work. Mastery is built in moments like this. Show up and do the craft.",
+      reversed:"Perfectionism or burnout from grinding without rest. Quality over quantity — always.",
+      question:"What skill or task deserves your full, focused attention and honest effort today?" },
+
+    { name:"Nine of Pentacles",  number:"Nine · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🌹", suit:"Pentacles",
+      keywords:["independence","luxury","self-sufficiency","reward"],
+      upright:"You've earned this comfort and independence. Enjoy the fruits of your hard work without guilt — this is what it was all for.",
+      reversed:"Over-reliance on others or sacrificing independence for security. What do you truly need to feel self-sufficient?",
+      question:"What have you worked hard for that you're not allowing yourself to fully enjoy?" },
+
+    { name:"Ten of Pentacles",   number:"Ten · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🏡", suit:"Pentacles",
+      keywords:["legacy","wealth","family","long-term security"],
+      upright:"You're building something that lasts — a legacy of stability, security, and love that goes beyond you. Celebrate this deep abundance.",
+      reversed:"Family tension or financial stress threatening stability. What needs a grounded, honest conversation?",
+      question:"What legacy or foundation are you intentionally building right now, and what does it represent?" },
+
+    { name:"Page of Pentacles",  number:"Page · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"📚", suit:"Pentacles",
+      keywords:["study","planning","opportunity","ambition"],
+      upright:"Learn everything you can. A new practical opportunity is unfolding — approach it with patience, diligence, and a student's mind.",
+      reversed:"Daydreaming without doing. Move from planning into action — even small first steps count.",
+      question:"What new skill, knowledge, or practical opportunity are you ready to invest your energy into?" },
+
+    { name:"Knight of Pentacles", number:"Knight · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🐂", suit:"Pentacles",
+      keywords:["routine","responsibility","persistence","reliability"],
+      upright:"Slow, steady, and utterly reliable. Show up consistently, do quality work, and trust that dependable action compounds into real results.",
+      reversed:"Stubbornness or stagnation disguised as stability. Is routine protecting you or preventing growth?",
+      question:"What consistent, reliable action would compound into meaningful progress if you kept at it?" },
+
+    { name:"Queen of Pentacles",  number:"Queen · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"🌺", suit:"Pentacles",
+      keywords:["nurturing","practicality","abundance","home"],
+      upright:"Take care of business and take care of yourself simultaneously — it's not either/or. Practical warmth is your gift today.",
+      reversed:"Neglecting self-care while over-giving. You cannot pour from an empty vessel.",
+      question:"How can you nurture both your practical responsibilities and your own wellbeing today?" },
+
+    { name:"King of Pentacles",   number:"King · Pentacles", arcana:"Minor Arcana · Pentacles", symbol:"👑", suit:"Pentacles",
+      keywords:["wealth","leadership","abundance","security"],
+      upright:"You are the CEO of your own life right now. Lead with practical wisdom, financial acuity, and abundant generosity — it all comes back.",
+      reversed:"Materialism or stubbornness blocking abundance. Are you leading with wisdom or just with money?",
+      question:"Where can you lead with both practical wisdom and genuine generosity to create lasting abundance?" },
+  ];
+
+  // ─── DATE UTILITIES ───────────────────────────────────────────
+  function getDateString() {
+    const d = new Date();
+    return d.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric', year:'numeric' });
+  }
+
+  function getDailySeed() {
+    const d = new Date();
+    return d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+  }
+
+  function seededRandom(seed) {
+    let s = seed;
+    return function() {
+      s = (s * 1664525 + 1013904223) & 0xffffffff;
+      return (s >>> 0) / 0xffffffff;
+    };
+  }
+
+  // ─── DRAW LOGIC ───────────────────────────────────────────────
+  function drawCard(index, reversed) {
+    const card = deck[index];
+    const face = document.getElementById('cardFace');
+
+    face.classList.remove('shimmer');
+    void face.offsetWidth; // reflow
+    face.classList.add('shimmer');
+
+    document.getElementById('cardNumber').textContent = card.number;
+    document.getElementById('cardSymbol').textContent = card.symbol;
+    document.getElementById('cardName').textContent = card.name;
+    document.getElementById('cardArcana').textContent = card.arcana;
+
+    const badge = document.getElementById('reversedBadge');
+    badge.classList.toggle('show', reversed);
+
+    const kw = document.getElementById('keywords');
+    kw.innerHTML = '';
+    const keys = reversed
+      ? card.keywords.map(k => k + ' (shadow)')
+      : card.keywords;
+    keys.forEach(k => {
+      const span = document.createElement('span');
+      span.className = 'keyword';
+      span.textContent = k;
+      kw.appendChild(span);
+    });
+
+    document.getElementById('meaningLabel').textContent = reversed ? 'Reversed Meaning' : 'Upright Meaning';
+    document.getElementById('meaningText').textContent = reversed ? card.reversed : card.upright;
+    document.getElementById('questionText').textContent = card.question;
+  }
+
+  function drawDailyCard() {
+    const seed = getDailySeed();
+    const rand = seededRandom(seed);
+    const index = Math.floor(rand() * deck.length);
+    const reversed = rand() > 0.65;
+    drawCard(index, reversed);
+  }
+
+  function drawRandom() {
+    const index = Math.floor(Math.random() * deck.length);
+    const reversed = Math.random() > 0.65;
+    drawCard(index, reversed);
+  }
+
+  // ─── INIT ─────────────────────────────────────────────────────
+  document.getElementById('dateDisplay').textContent = getDateString();
+  drawDailyCard();
+</script>
+</body>
+</html>
